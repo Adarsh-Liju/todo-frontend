@@ -49,7 +49,6 @@ async function createItem() {
   error.value = null
   try {
     const res = await api.post<ListItem>('/lists/', {
-      id: 0,
       title: createTitle.value.trim(),
       description: createDescription.value.trim() || null,
     })
@@ -57,8 +56,12 @@ async function createItem() {
     createTitle.value = ''
     createDescription.value = ''
     showCreateForm.value = false
-  } catch {
-    error.value = 'Failed to create item.'
+  } catch (e: any) {
+    const detail = e?.response?.data?.detail
+    error.value = detail
+      ? (typeof detail === 'string' ? detail : JSON.stringify(detail))
+      : `Failed to create item. (${e?.message ?? e})`
+    console.error('create error', e?.response ?? e)
   } finally {
     creating.value = false
   }
